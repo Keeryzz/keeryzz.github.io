@@ -1,0 +1,34 @@
+---
+import { Bookmark, Check, ArrowUp } from "@lucide/astro";
+interface Props {
+  en: boolean;
+  minutes: number;
+  save: boolean;
+}
+const { en, minutes, save } = Astro.props;
+---
+
+<div class="reading-tools flex">
+  <small>{en ? minutes + " min read" : "约 " + minutes + " 分钟读完"}</small>
+  {save && (
+    <div class="flex end">
+      <button id="save" aria-pressed="false">
+        <Bookmark size={15} />
+        <span>{en ? "Save" : "收藏"}</span>
+      </button>
+      <button id="read" aria-pressed="false">
+        <Check size={16} />
+        <span>{en ? "Mark read" : "标为已读"}</span>
+      </button>
+    </div>
+  )}
+</div>
+<div id="reading-line" aria-hidden="true"></div>
+<a
+  id="back-top"
+  href="#main"
+  aria-label={en ? "Back to top" : "返回顶部"}
+  hidden
+>
+  <ArrowUp size={18} />
+</a>

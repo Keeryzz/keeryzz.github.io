@@ -1,0 +1,32 @@
+---
+import {
+  ArrowUpRight,
+  SquareTerminal,
+  ShieldCheck,
+  FolderCode,
+} from "@lucide/astro";
+import { route, type entries } from "../data";
+interface Props {
+  item: (typeof entries)[number];
+}
+const { item } = Astro.props;
+const Icon = item.slug.endsWith("coding-agent")
+  ? SquareTerminal
+  : item.slug.endsWith("sec-eval")
+    ? ShieldCheck
+    : FolderCode;
+---
+
+<a class="card" href={route(item.lang, item.slug)}>
+  <div class="flex card-title">
+    <Icon class="project-icon" size={22} />
+    <h3>{item.title}</h3>
+    <ArrowUpRight class="link-arrow end" size={20} />
+  </div>
+  <p>{item.summary}</p>
+  <div class="flex tags">
+    {item.tags.map((tag) => (
+      <span>{tag}</span>
+    ))}
+  </div>
+</a>

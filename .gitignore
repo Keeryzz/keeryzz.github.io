@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+inbox/
+.env*
+*.log
+.DS_Store
+test-build/
+
+
+local-dist/
+src/writing/zh/notes/ca-*.md

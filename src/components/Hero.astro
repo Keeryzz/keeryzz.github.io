@@ -1,0 +1,97 @@
+---
+import Github from "./Github.astro";
+import { ArrowUpRight, ArrowRight } from "@lucide/astro";
+import { github, handle, route } from "../data";
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+---
+
+<section class="hero">
+  <div class="intro">
+    <div class="eyebrow flex">
+      {en
+        ? "CYBERSECURITY · M.S. 2029"
+        : "网络安全硕士研究生 · 预计 2029 年毕业"}
+    </div>
+    <h1>
+      {en ? "Hi, I’m " : "你好，我是 "}
+      <em>{handle}</em>
+    </h1>
+    <p>
+      {en
+        ? "I study AI agents, agent security and security engineering."
+        : "我关注 AI Agent、智能体安全与安全研发。"}
+      <br />
+      {en
+        ? "Here I share project designs and notes from my studies."
+        : "这里记录我的研究思考、项目实践与学习笔记。"}
+    </p>
+    <div class="flex actions">
+      <a
+        class="primary"
+        href={github}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Github size={18} />
+        GitHub
+        <ArrowUpRight size={16} />
+      </a>
+      <a href={route(lang, "notes")}>
+        {en ? "Study notes" : "学习笔记"}
+        <ArrowRight size={16} />
+      </a>
+    </div>
+  </div>
+</section>
+<style>
+  .hero {
+    text-align: center;
+    padding: clamp(44px, 4.8vw, 72px) 0;
+  }
+  .eyebrow,
+  .actions {
+    justify-content: center;
+  }
+  .eyebrow {
+    font-size: 14px;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  h1 {
+    font-size: clamp(40px, 3.9vw, 56px);
+    letter-spacing: -0.045em;
+    margin: 16px 0;
+  }
+  em {
+    font-family: Georgia, serif;
+    letter-spacing: -0.048em;
+    font-weight: normal;
+    font-style: italic;
+    font-size: 1.13em;
+  }
+  p {
+    font-size: 17px;
+    line-height: 1.9;
+    margin: 0;
+  }
+  @media (max-width: 740px) {
+    .hero {
+      padding: 40px 0;
+    }
+    h1 {
+      font-size: clamp(28px, 8.4vw, 50px);
+      margin: 12px 0;
+    }
+    p {
+      font-size: clamp(13px, 3.65vw, 16px);
+    }
+    .eyebrow {
+      font-size: 12px;
+    }
+  }
+</style>

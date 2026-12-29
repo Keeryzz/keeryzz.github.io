@@ -1,0 +1,525 @@
+---
+import {
+  Search,
+  Moon,
+  Sun,
+  Menu,
+  ArrowRight,
+  Boxes,
+  Clock3,
+  Check,
+  Bookmark,
+  RotateCcw,
+  ChevronDown,
+  ArrowUpRight,
+  X,
+  Languages,
+} from "@lucide/astro";
+import {
+  base,
+  entries,
+  langs,
+  sections,
+  labels,
+  route,
+  brand,
+  github,
+  handle,
+  profile,
+} from "../data";
+import Github from "../components/Github.astro";
+import Guide from "../components/Guide.astro";
+import Hero from "../components/Hero.astro";
+import Card from "../components/Card.astro";
+import List from "../components/List.astro";
+import StudyGuide from "../components/StudyGuide.astro";
+import ReadingTools from "../components/ReadingTools.astro";
+import "../style.css";
+import "../interaction.css";
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    [
+      ...sections,
+      ...entries.filter((e) => e.lang === lang).map((e) => e.slug),
+    ].map((slug) => ({
+      params: {
+        path:
+          [lang === "en" ? "en" : "", slug].filter(Boolean).join("/") ||
+          undefined,
+      },
+      props: { lang, slug },
+    })),
+  );
+}
+const { lang, slug } = Astro.props;
+const en = lang === "en",
+  t = (a: string, b: string) => (en ? b : a);
+const local = entries.filter((e) => e.lang === lang);
+const section = slug.split("/")[0],
+  index = sections.indexOf(section);
+const names = labels(en),
+  person = profile(en);
+const article = local.find((e) => e.slug === slug);
+const other = en ? "zh" : "en";
+const alt = route(
+  other,
+  !article || entries.some((e) => e.lang === other && e.slug === slug)
+    ? slug
+    : section,
+);
+const url = (s: string) => route(lang, s);
+
+const series = local
+  .filter((e) => e.series === "Code Agent")
+  .sort((a, b) => a.order! - b.order!);
+const map = series[0];
+const seriesItem = article?.series === "Code Agent";
+const current = seriesItem ? series.indexOf(article!) : -1;
+const items = [
+  ...(index === 4 ? series : []),
+  ...local.filter((e) => e.section === section && !series.includes(e)),
+];
+
+const projects = local.filter((e) => e.section === "projects");
+
+const library = local.filter((e) => e.section !== "projects");
+const recent = [
+  ...library.filter((e) => !e.series || e.order === 0),
+  ...library.filter((e) => e.series && e.order !== 0),
+];
+const core = series.filter((e) => e.category === "功能笔记");
+const minutes = article
+  ? Math.max(
+      1,
+      Math.ceil(
+        (article.mod.rawContent().match(/[\u3400-\u9fff]|[a-zA-Z0-9_]+/g)
+          ?.length ?? 0) / 320,
+      ),
+    )
+  : 0;
+const suggested =
+  article && !seriesItem
+    ? library
+        .filter((e) => e !== article && (!e.series || !e.order))
+        .map((e) => ({
+          e,
+          score:
+            e.tags.filter((t) => article.tags.includes(t)).length +
+            (e.category === article.category ? 1 : 0),
+        }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2)
+        .map((x) => x.e)
+    : [];
+const title = article?.title || names[index];
+const Body = article?.mod.Content;
+const headings = article?.mod.getHeadings().filter((h) => h.depth === 2);
+const filters = [
+  [
+    t("分类", "Category"),
+    items.filter((e) => e !== map).map((i) => i.category),
+  ],
+  [t("标签", "Tag"), items.filter((e) => e !== map).flatMap((i) => i.tags)],
+  [t("归档", "Archive"), items.map((i) => i.date.slice(0, 4))],
+] as const;
+const search = t("搜索", "Search");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={t("zh-CN", "en")}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {brand}</title>
+    <meta
+      name="description"
+      content={article?.summary || title + " — " + person.intro}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={other} href={new URL(alt, Astro.site)} />
+    <link rel="icon" href={base + "logo.svg"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.theme || "light";
+      } catch {}
+    </script>
+  </head>
+  <body data-root={url("")}>
+    <a class="skip" href="#main">
+      {t("跳至正文", "Skip to content")}
+    </a>
+    <header>
+      <div class="wrap flex bar">
+        <a class="brand flex" href={url("")}>
+          <img src={base + "logo.svg"} alt="" width="32" height="32" />
+          {brand}
+        </a>
+        <nav id="nav">
+          {sections.map((s, i) => (
+            <a href={url(s)} aria-current={s === section ? "page" : undefined}>
+              {names[i]}
+            </a>
+          ))}
+        </nav>
+        <div class="tools flex">
+          <button id="search" aria-label={search}>
+            <Search size={19} />
+            <kbd>/</kbd>
+          </button>
+          <a class="flex" href={alt} aria-label={t("English", "中文")}>
+            <Languages size={18} />
+            {t("EN", "中")}
+          </a>
+          <button id="theme" aria-label={t("切换主题", "Toggle theme")}>
+            <Moon size={19} />
+            <Sun size={19} />
+          </button>
+          <button
+            id="menu"
+            aria-label={t("导航", "Menu")}
+            aria-controls="nav"
+            aria-expanded="false"
+          >
+            <Menu size={21} />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      {!slug ? (
+        <div>
+          <Hero lang={lang} />
+          <section>
+            <div class="heading flex">
+              <Boxes />
+              <h2>{t("精选项目", "Featured projects")}</h2>
+              <a class="end flex" href={url("projects")}>
+                {t("全部项目", "All projects")}
+                <ArrowRight size={16} />
+              </a>
+            </div>
+            <div class="grid">
+              {projects.slice(0, 2).map((item) => (
+                <Card item={item} />
+              ))}
+            </div>
+          </section>
+          <section class="updates" id="updates">
+            <div class="heading flex">
+              <Clock3 />
+              <h2>{t("近期动态", "Recent updates")}</h2>
+              <div
+                id="feed-controls"
+                class="flex end"
+                role="group"
+                aria-label={t("文章范围", "Show entries")}
+              >
+                {[
+                  ["recent", t("最新", "Latest")],
+                  ["blog", t("博客", "Blog")],
+                  ["notes", t("笔记", "Notes")],
+                  ["saved", t("收藏", "Saved")],
+                ].map(([key, text]) => (
+                  <button
+                    data-view={key}
+                    aria-pressed={key === "recent" ? "true" : "false"}
+                  >
+                    {key === "saved" && <Bookmark size={13} />}
+                    {text}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <a id="resume" class="flex" hidden>
+              <span>{t("继续阅读", "Continue reading")}</span>
+              <strong></strong>
+              <ArrowRight size={16} class="end" />
+            </a>
+            <List items={recent} feed />
+            <p id="feed-empty" hidden>
+              {t(
+                "还没有收藏。打开文章或笔记，点击标题下的「收藏」，就能在这里找到它。",
+                "Open a post or note and select Save to find it here.",
+              )}
+            </p>
+            <a id="feed-more" href={url("blog")}>
+              {t("浏览技术博客", "Browse blog")} →
+            </a>
+          </section>
+        </div>
+      ) : article && Body ? (
+        <div class="reading">
+          <article data-log={index !== 2 && current !== 0 ? "true" : "false"}>
+            {(!seriesItem || current === 0) && (
+              <a href={url(section)}>← {names[index]}</a>
+            )}
+            {seriesItem && current > 0 && (
+              <div class="series-path flex">
+                <a href={url(map.slug)}>Code Agent · 学习地图</a>
+                <span>
+                  {current === 0
+                    ? "目录"
+                    : core.length >= current
+                      ? current + " / " + core.length
+                      : article.category}
+                </span>
+              </div>
+            )}
+            <h1>{title}</h1>
+            <time>
+              {article.date}　·　{article.category}
+            </time>
+            {(!seriesItem ||
+              current === 0 ||
+              article.category === "版本复盘") && <p>{article.summary}</p>}
+            {!seriesItem && (
+              <div class="tags flex">
+                {article.tags.map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+            )}
+            {article.stack?.length && (
+              <p>
+                {t("技术栈", "Stack")} · {article.stack.join(" / ")}
+              </p>
+            )}
+            <ReadingTools
+              en={en}
+              minutes={minutes}
+              save={index !== 2 && current !== 0}
+            />
+            {current === 0 && <StudyGuide {series} onMap />}
+            <div class="prose">
+              <Body />
+            </div>
+            {index !== 2 && current !== 0 && (
+              <div class="finish flex">
+                <button id="finish" aria-pressed="false">
+                  <Check size={16} />
+                  <span>{t("标为已读", "Mark read")}</span>
+                </button>
+                <a class="end" href={url(seriesItem ? map.slug : section)}>
+                  {seriesItem
+                    ? "返回学习地图"
+                    : t("返回", "Back to ") + names[index]}
+                </a>
+              </div>
+            )}
+            {seriesItem && current > 0 && (
+              <div class="pager">
+                {[
+                  series[current - 1],
+                  current === core.length ? map : series[current + 1],
+                ].map((e, i) =>
+                  e ? (
+                    <a href={url(e.slug)}>
+                      <small>
+                        {e === map ? "学习地图" : i ? "下一篇 →" : "← 上一篇"}
+                      </small>
+                      {e.title}
+                    </a>
+                  ) : (
+                    <span />
+                  ),
+                )}
+              </div>
+            )}
+            {slug === "projects/coding-agent" && map && <StudyGuide {series} />}
+            {suggested.length > 0 && (
+              <section class="suggested">
+                <h2>{t("延伸阅读", "Related reading")}</h2>
+                {suggested.map((e) => (
+                  <a class="flex" href={url(e.slug)}>
+                    {e.title}
+                    <ArrowRight class="end" size={16} />
+                  </a>
+                ))}
+              </section>
+            )}
+            <div class="actions flex">
+              {[
+                [article.github, "GitHub"],
+                [article.demo, t("演示", "Demo")],
+                [article.resources, t("资料", "Resources")],
+              ].map(([href, label]) => href && <a href={href}>{label}</a>)}
+            </div>
+          </article>
+          {headings?.length ? (
+            <aside>
+              <button
+                class="toc-toggle"
+                aria-controls="toc"
+                aria-expanded="false"
+              >
+                {t("本文目录", "Contents")}
+                <span></span>
+                <ChevronDown size={15} />
+              </button>
+              <strong>{t("本文目录", "On this page")}</strong>
+              <div id="toc">
+                {headings.map((h) => (
+                  <a href={"#" + h.slug}>{h.text}</a>
+                ))}
+              </div>
+            </aside>
+          ) : null}
+        </div>
+      ) : (
+        <section class="inner">
+          <div class="section-title">
+            <h1>{title}</h1>
+            {index === 2 && (
+              <a class="flex" href={github}>
+                <Github size={17} />
+                GitHub
+                <ArrowUpRight size={15} />
+              </a>
+            )}
+          </div>
+          {index === 5 ? (
+            <>
+              <p>{person.intro}</p>
+              <div class="actions flex">
+                <a href={github} target="_blank" rel="noopener noreferrer">
+                  <Github size={18} />
+                  github.com/{handle}
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
+              <dl>
+                {person.fields.map(
+                  (label, i) =>
+                    person.values[i] && (
+                      <div>
+                        <dt>{label}</dt>
+                        <dd>{person.values[i]}</dd>
+                      </div>
+                    ),
+                )}
+              </dl>
+            </>
+          ) : index === 2 ? (
+            <div class="grid">
+              {projects.map((item) => (
+                <Card item={item} />
+              ))}
+            </div>
+          ) : (
+            <>
+              {index === 1 && (
+                <p>
+                  {t(
+                    "收录已公开的论文、研究课题、实验报告及相关资料。",
+                    "Published papers, research topics, lab reports and supporting material.",
+                  )}
+                </p>
+              )}
+              {items.length ? (
+                <>
+                  {index === 4 && map && <StudyGuide {series} />}
+                  <div class="filters flex" id="library">
+                    {filters.map(([label, values]) => (
+                      <label>
+                        {label}
+                        <select>
+                          <option value="">{t("全部", "All")}</option>
+                          {Array.from(new Set(values)).map((v) => (
+                            <option>{v}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                  <div class="filter-info flex">
+                    <small id="matches" aria-live="polite"></small>
+                    <button class="end" id="only-saved" aria-pressed="false">
+                      <Bookmark size={14} />
+                      {t("只看收藏", "Saved only")}
+                    </button>
+                    <button id="reset">
+                      <RotateCcw size={14} />
+                      {t("重置", "Reset")}
+                    </button>
+                  </div>
+                  <List items={items.filter((e) => e !== map)} />
+                </>
+              ) : null}
+              <p id="empty" hidden={!!items.length}>
+                {items.length
+                  ? t("没有匹配的文章", "No matches")
+                  : t("暂无公开条目。", "No public entries yet.")}
+              </p>
+              {index === 1 && !items.length && (
+                <div class="actions flex">
+                  <a href={url("projects")}>
+                    {t("浏览项目设计", "Explore projects")}
+                    <ArrowRight size={16} />
+                  </a>
+                  <a href={url("notes")}>{names[4]}</a>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
+    </main>
+    <footer class="wrap flex">
+      <span>
+        © {handle} · {brand}
+      </span>
+      <button id="show-guide" aria-haspopup="dialog" aria-controls="guide">
+        {t("使用指南", "Site guide")}
+      </button>
+      <a href={github} class="flex end">
+        <Github size={16} />@{handle}
+      </a>
+    </footer>
+    <div role="status" id="notice" hidden></div>
+    <dialog
+      aria-label={search}
+      data-src={base + "search.json"}
+      data-lang={lang}
+    >
+      <div class="flex">
+        <Search />
+        <input
+          type="search"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="results"
+          aria-autocomplete="list"
+          aria-label={search}
+          placeholder={t(
+            "搜索文章、项目和笔记…",
+            "Search articles, projects and notes…",
+          )}
+        />
+        <button aria-label={t("关闭", "Close")}>
+          <X />
+        </button>
+      </div>
+      <div
+        id="results"
+        role="listbox"
+        aria-label={search}
+        aria-live="polite"
+      ></div>
+      <small class="search-help">
+        {t(
+          "↑ ↓ 选择　 Enter 打开　 Esc 关闭",
+          "↑ ↓ Select　 Enter Open　 Esc Close",
+        )}
+      </small>
+    </dialog>
+    <Guide {lang} />
+    <script>
+      import "../client";
+      import "../reading";
+    </script>
+  </body>
+</html>

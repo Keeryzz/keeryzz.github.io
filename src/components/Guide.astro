@@ -1,0 +1,98 @@
+---
+import { ArrowRight, X, UserRound, Boxes, NotebookPen } from "@lucide/astro";
+import { route } from "../data";
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const t = (zh: string, en: string) => (lang === "en" ? en : zh);
+const paths = [
+  {
+    Icon: UserRound,
+    page: "about",
+    title: t("了解我和我的研究方向", "About me and my research"),
+  },
+  {
+    Icon: Boxes,
+    page: "projects",
+    title: t("查看项目与架构设计", "Explore project designs"),
+  },
+  {
+    Icon: NotebookPen,
+    page: "notes",
+    title: t("开始学习或接着读笔记", "Start or resume studying"),
+  },
+];
+---
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="flex">
+    <h2 id="guide-title">{t("从这里开始", "Start here")}</h2>
+    <form class="end" method="dialog">
+      <button aria-label={t("关闭", "Close")}>
+        <X size={20} />
+      </button>
+    </form>
+  </div>
+  <section>
+    {paths.map(({ Icon, page, title }) => (
+      <a class="flex" href={route(lang, page)}>
+        <Icon size={17} />
+        {title}
+        <ArrowRight class="end" size={16} />
+      </a>
+    ))}
+    <p>
+      <strong>{t("快速查找", "Find a page")}</strong>
+      {t(
+        "点击顶部搜索，或按 /。多个关键词用空格分开，按 ↑ ↓ 选择，回车打开。",
+        "Click Search or press /. Separate keywords with spaces, then use ↑ ↓ and Enter.",
+      )}
+    </p>
+    <p>
+      <strong>{t("继续阅读", "Pick up where you left off")}</strong>
+      {t(
+        "首页会提示上次未读完的章节。读完后点「标为已读」，下次可从学习笔记继续。",
+        "The home page links to your last unfinished section. Select Mark read when you finish.",
+      )}
+    </p>
+    <p>
+      <strong>{t("本机收藏", "Saved here")}</strong>
+      {t(
+        "在文章标题下点「收藏」，从首页的「收藏」查看。收藏和进度只保存在当前浏览器，清除站点数据会移除记录。",
+        "Save a post or note and find it under Saved on the home page. Progress and saved items stay in this browser and disappear if you clear site data.",
+      )}
+    </p>
+  </section>
+</dialog>
+<style>
+  #guide {
+    overflow: auto;
+    width: min(480px, 92%);
+    max-height: 80dvh;
+  }
+  #guide > .flex {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+  }
+  h2 {
+    font-size: 18px;
+  }
+  section {
+    padding: 12px 22px 24px;
+  }
+  section a {
+    font-size: 15px;
+    color: var(--accent);
+    padding: 10px 0;
+  }
+  p {
+    font-size: 14px;
+    margin: 15px 0 0;
+  }
+  strong {
+    color: var(--ink);
+    display: block;
+  }
+</style>

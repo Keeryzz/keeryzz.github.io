@@ -1,0 +1,55 @@
+---
+import {
+  ArrowUpRight,
+  FileText,
+  NotebookPen,
+  BookOpen,
+  CheckCheck,
+  Bookmark,
+} from "@lucide/astro";
+import { route, type entries } from "../data";
+interface Props {
+  items: typeof entries;
+  feed?: boolean;
+}
+const { items, feed = false } = Astro.props;
+---
+
+{items.map((e, i) => {
+  const Icon =
+    e.section === "notes"
+      ? NotebookPen
+      : e.section === "blog"
+        ? FileText
+        : BookOpen;
+  return (
+    <a
+      class="row flex"
+      hidden={feed && i >= 5}
+      data-chapter={e.series && e.order ? "true" : "false"}
+      data-section={e.section}
+      data-category={e.category}
+      data-year={e.date.slice(0, 4)}
+      data-tags={JSON.stringify(e.tags)}
+      href={route(e.lang, e.slug)}
+    >
+      <time>{e.date.replaceAll("-", ".")}</time>
+      <Icon size={17} />
+      <strong>
+        {e.title}
+        <Bookmark
+          class="saved-flag"
+          size={14}
+          aria-label={e.lang === "en" ? "Saved" : "已收藏"}
+        />
+        <CheckCheck
+          class="read-flag"
+          size={16}
+          aria-label={e.lang === "en" ? "Read" : "已读"}
+        />
+      </strong>
+      <small class="end">{e.category}</small>
+      <ArrowUpRight size={16} />
+    </a>
+  );
+})}
