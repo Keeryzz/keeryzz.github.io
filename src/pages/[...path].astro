@@ -1,6 +1,7 @@
 ---
 import {
   Search,
+  BookOpen,
   Moon,
   Sun,
   Menu,
@@ -16,6 +17,7 @@ import {
   Languages,
 } from "@lucide/astro";
 import {
+  feedLimit,
   base,
   entries,
   langs,
@@ -220,6 +222,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               <h2>{t("近期动态", "Recent updates")}</h2>
               <div
                 id="feed-controls"
+                data-limit={feedLimit}
                 class="flex end"
                 role="group"
                 aria-label={t("文章范围", "Show entries")}
@@ -241,6 +244,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               </div>
             </div>
             <a id="resume" class="flex" hidden>
+              <BookOpen size={17} />
               <span>{t("继续阅读", "Continue reading")}</span>
               <strong></strong>
               <ArrowRight size={16} class="end" />
@@ -252,9 +256,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
                 "Open a post or note and select Save to find it here.",
               )}
             </p>
-            <a id="feed-more" href={url("blog")}>
-              {t("浏览技术博客", "Browse blog")} →
-            </a>
+            <div class="feed-links flex">
+              <a id="feed-more" href={url("blog")}>{t("浏览全部文章", "All posts")} →</a>
+              <a id="feed-notes" href={url("notes")}>{t("浏览全部笔记", "All notes")} →</a>
+              <button id="expand-saved" hidden></button>
+            </div>
           </section>
         </div>
       ) : article && Body ? (

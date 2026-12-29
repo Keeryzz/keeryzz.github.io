@@ -43,7 +43,14 @@ const rows = [...document.querySelectorAll<HTMLAnchorElement>("a.row")];
 const tabs = [
   ...document.querySelectorAll<HTMLButtonElement>("#feed-controls button"),
 ];
+const feedLimit = Number(node("feed-controls")?.dataset.limit);
+const expand = node("expand-saved");
+let expanded = false;
 let view = "recent";
+if (expand) expand.onclick = () => {
+  expanded = !expanded;
+  recent();
+};
 function recent() {
   if (!tabs.length) return;
   const link = node("resume") as HTMLAnchorElement;
@@ -59,7 +66,7 @@ function recent() {
   }
   for (const btn of tabs)
     btn.setAttribute("aria-pressed", String(btn.dataset.view === view));
-  let shown = 0;
+  let matches = 0;
   for (const row of rows) {
     const match =
       view === "recent"
@@ -67,10 +74,15 @@ function recent() {
         : view === "saved"
           ? shelf[row.pathname]?.saved
           : row.dataset.section === view;
-    row.hidden = !match || (view !== "saved" && shown >= 5);
-    if (!row.hidden) shown++;
+    if (match) matches++;
+    row.hidden = !match || (!expanded && matches > feedLimit);
   }
-  node("feed-empty").hidden = shown > 0;
+  expand.hidden = view !== "saved" || matches <= feedLimit;
+  expand.setAttribute("aria-expanded", String(expanded));
+  expand.textContent = expanded
+    ? t("收起收藏", "Show fewer")
+    : t("查看全部收藏", "Show all saved");
+  node("feed-empty").hidden = matches > 0;
   node("feed-empty").textContent =
     view === "saved"
       ? t(
@@ -78,16 +90,13 @@ function recent() {
           "Open a post or note and select Save to find it here.",
         )
       : t("暂无内容。", "No entries yet.");
-  more.hidden = view === "saved";
-  more.href = root + (view === "notes" ? "notes/" : "blog/");
-  more.textContent =
-    (view === "notes"
-      ? t("全部笔记", "All notes")
-      : t("全部博客", "All posts")) + " →";
+  more.hidden = view === "saved" || view === "notes";
+  node("feed-notes").hidden = view === "saved" || view === "blog";
 }
 tabs.forEach(
   (btn) =>
     (btn.onclick = () => {
+      expanded = false;
       view = btn.dataset.view!;
       recent();
     }),
@@ -274,7 +283,7 @@ if (article) {
     headings.forEach((h, j) => {
       if (
         h &&
-        h.getBoundingClientRect().top <= Math.max(118, innerHeight * 0.23)
+        h.getBoundingClientRect().top <= Math.max(innerWidth <= 970 ? 154 : 118, innerHeight * 0.23)
       )
         i = j;
     });

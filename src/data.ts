@@ -101,3 +101,5 @@ export function profile(en: boolean) {
 
 export const handle = "Keeryzz";
 export const github = "https://github.com/" + handle;
+
+export const feedLimit = 8;

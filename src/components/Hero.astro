@@ -30,8 +30,11 @@ const en = lang === "en";
         : "这里记录我的研究思考、项目实践与学习笔记。"}
     </p>
     <div class="flex actions">
+      <a class="primary" href={route(lang, "notes")}>
+        {en ? "Study notes" : "学习笔记"}
+        <ArrowRight size={16} />
+      </a>
       <a
-        class="primary"
         href={github}
         target="_blank"
         rel="noopener noreferrer"
@@ -40,58 +43,72 @@ const en = lang === "en";
         GitHub
         <ArrowUpRight size={16} />
       </a>
-      <a href={route(lang, "notes")}>
-        {en ? "Study notes" : "学习笔记"}
-        <ArrowRight size={16} />
-      </a>
     </div>
   </div>
 </section>
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     text-align: center;
-    padding: clamp(44px, 4.8vw, 72px) 0;
+    padding: clamp(64px, 6vw, 96px) 0;
+    background: radial-gradient(ellipse at 50% 0%, rgb(37 99 235 / 7%), transparent 70%);
   }
-  .eyebrow,
-  .actions {
-    justify-content: center;
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, var(--accent) .8px, transparent 1px) center / 18px 18px;
+    opacity: .12;
+    mask-image: radial-gradient(ellipse, black 12%, transparent 72%);
   }
   .eyebrow {
-    font-size: 14px;
-    letter-spacing: 0.07em;
-    color: var(--accent);
+    width: fit-content;
+    margin: auto;
+    padding: 5px 13px;
+    gap: 8px;
+    font-size: 13px;
     font-weight: 500;
+    border-radius: 99px;
+    background: var(--soft);
+    border: 1px solid var(--tint-border);
+    color: var(--tint-text);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
   }
   h1 {
-    font-size: clamp(40px, 3.9vw, 56px);
-    letter-spacing: -0.045em;
-    margin: 16px 0;
+    font-size: clamp(42px, 4.6vw, 66px);
+    line-height: 1.16;
+    letter-spacing: -.02em;
+    margin: 20px 0 16px;
+    font-weight: 750;
   }
   em {
-    font-family: Georgia, serif;
-    letter-spacing: -0.048em;
-    font-weight: normal;
-    font-style: italic;
-    font-size: 1.13em;
+    font-style: normal;
+    color: var(--accent);
+    background: linear-gradient(110deg, var(--accent), var(--ocean));
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  @media (forced-colors: active) {
+    em { -webkit-text-fill-color: currentColor; }
   }
   p {
     font-size: 17px;
-    line-height: 1.9;
+    line-height: 1.85;
     margin: 0;
   }
+  .actions { justify-content: center; }
   @media (max-width: 740px) {
-    .hero {
-      padding: 40px 0;
-    }
-    h1 {
-      font-size: clamp(28px, 8.4vw, 50px);
-      margin: 12px 0;
-    }
-    p {
-      font-size: clamp(13px, 3.65vw, 16px);
-    }
-    .eyebrow {
-      font-size: 12px;
-    }
+    .hero { padding: 48px 0; }
+    h1 { font-size: clamp(27px, 8.6vw, 48px); }
+    p { font-size: clamp(13px, 3.8vw, 16px); }
+    .eyebrow { font-size: 12px; }
   }
 </style>

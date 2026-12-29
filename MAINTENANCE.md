@@ -59,7 +59,7 @@ approved: false
 
 - blog 适合技术文章，notes 适合学习笔记，research 用于论文、研究课题、实验报告、资料，projects 用于项目。科研分类写在 category，资料链接使用 resources 字段。
 - 同名文件放在 src/writing/en/ 对应子目录中，翻译标题、正文和分类。缺少翻译时语言按钮回到目标语言栏目。避免仅通过改动目录名扩展路由。
-- 项目可补充 stack: ["TypeScript", "Astro"] 等真实信息，以及 github、demo、resources 三个可选 HTTPS 地址。空字段不显示。架构图写在正文。首页取最新两项，按日期倒序、同日按路径排序。近期动态显示最近五篇非项目内容。
+- 项目可补充 stack: ["TypeScript", "Astro"] 等真实信息，以及 github、demo、resources 三个可选 HTTPS 地址。空字段不显示。架构图写在正文。首页取最新两项，按日期倒序、同日按路径排序。近期动态每栏默认最多显示 8 条，修改 src/data.ts 的 feedLimit 可统一调整。最新仍省略系列分章，收藏超过上限可展开。
 - 在 src/data.ts 的 profile 中同步更新两种语言的 fields 和 values。留空的值不会渲染。请先核实经历，取得本人对联系方式的授权。
 - 分类、标签和归档年份可组合筛选。搜索匹配当前语言的标题、分类、标签、摘要和 Markdown 正文。原始正文包含注释，不能借助 HTML 注释隐藏信息。
 
@@ -91,7 +91,7 @@ flowchart LR
 每次推送前检查 git status 和 git diff --cached，运行 npm run check 与 npm run build。检查 dist/search.json、dist/sitemap.xml、所有附件以及手机布局。每次升级依赖都保留锁文件，优先在独立分支验证构建、搜索、公式和图表。
 ## 个人主页入口
 
-src/data.ts 中的 handle 控制首页昵称和 GitHub 个人主页地址。首屏由 Hero.astro 渲染，项目卡片使用 Card.astro。两者均使用纯色背景。
+src/data.ts 中的 handle 控制首页昵称和 GitHub 个人主页地址。首屏由 Hero.astro 渲染，项目卡片使用 Card.astro。首屏光晕与点阵在 Hero.astro 中调整。全站浅色与深色变量在 src/style.css 顶部，分段按钮和续读条在 src/interaction.css。
 
 
 ## Code Agent 公开稿与本地原稿

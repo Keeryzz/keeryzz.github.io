@@ -7,7 +7,7 @@ import {
   CheckCheck,
   Bookmark,
 } from "@lucide/astro";
-import { route, type entries } from "../data";
+import { feedLimit, route, type entries } from "../data";
 interface Props {
   items: typeof entries;
   feed?: boolean;
@@ -25,7 +25,7 @@ const { items, feed = false } = Astro.props;
   return (
     <a
       class="row flex"
-      hidden={feed && i >= 5}
+      hidden={feed && (i >= feedLimit || !!(e.series && e.order))}
       data-chapter={e.series && e.order ? "true" : "false"}
       data-section={e.section}
       data-category={e.category}

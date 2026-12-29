@@ -8,7 +8,7 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [math],
     rehypePlugins: [katex],
-    shikiConfig: { theme: "github-dark" },
+    shikiConfig: { themes: { light: "github-light", dark: "github-dark" } },
   },
   vite: {
     define: {
