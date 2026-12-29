@@ -94,9 +94,11 @@ flowchart LR
 src/data.ts 中的 handle 控制首页昵称和 GitHub 个人主页地址。首屏由 Hero.astro 渲染，项目卡片使用 Card.astro。两者均使用纯色背景。
 
 
-## Code Agent 本地专题
+## Code Agent 公开稿与本地原稿
 
-学习地图位于 /notes/ca-map/。在开发模式或 npm run build:local 与 npm run preview:local 中可读。常规构建不含此专题，操作步骤见本地 inbox 下的 sync-guide.md。
+公开学习地图位于 `/notes/code-agent-map/`。公开稿保存在 `src/writing/zh/notes/code-agent-*.md`，与本地同步任务独立维护。发布前逐篇审查正文、内链和附件。
+
+完整原稿位于 `/notes/ca-map/`，可用开发模式或 `npm run build:local` 和 `npm run preview:local` 阅读。常规构建排除 `localOnly: true` 的原稿。原稿文件 `ca-*.md` 由 Git 忽略，原稿同步步骤见本地 `inbox/sync-guide.md`。
 
 ## 导航与阅读体验
 
@@ -111,4 +113,4 @@ src/data.ts 中的 handle 控制首页昵称和 GitHub 个人主页地址。首�
 - src/components/Guide.astro 管理使用指南。src/components/StudyGuide.astro 管理学习路径，src/components/ReadingTools.astro 管理文章工具。
 - src/reading.ts 管理已读、收藏、筛选、章节定位和复制按钮。src/client.ts 管理搜索、手机菜单、图表与主题。
 - src/interaction.css 维护交互样式、动效及打印样式。动画均位于 prefers-reduced-motion: no-preference 规则下。
-- 详情页的延伸阅读按同类别和相同标签推荐。只在本地构建包含私有专题时显示对应学习入口。用 npm run build:local 和 npm run preview:local 预览含本地笔记的版本。普通 npm run build 仍只构建公开内容。
+- 详情页的延伸阅读按同类别和相同标签推荐。公开稿和本地原稿使用各自的导航和阅读进度。

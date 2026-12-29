@@ -69,15 +69,21 @@ const alt = route(
 );
 const url = (s: string) => route(lang, s);
 
-const series = local
+const codeAgentNotes = local
   .filter((e) => e.series === "Code Agent")
   .sort((a, b) => a.order! - b.order!);
+const publicNotes = codeAgentNotes.filter((e) => !e.localOnly);
+const localNotes = codeAgentNotes.filter((e) => e.localOnly);
+const localMap = localNotes.find((e) => e.order === 0);
+const series = article?.localOnly || !publicNotes.length ? localNotes : publicNotes;
 const map = series[0];
 const seriesItem = article?.series === "Code Agent";
 const current = seriesItem ? series.indexOf(article!) : -1;
 const items = [
-  ...(index === 4 ? series : []),
-  ...local.filter((e) => e.section === section && !series.includes(e)),
+  ...(index === 4
+    ? [...publicNotes, ...localNotes].filter((e) => e.order !== 0)
+    : []),
+  ...local.filter((e) => e.section === section && !codeAgentNotes.includes(e)),
 ];
 
 const projects = local.filter((e) => e.section === "projects");
@@ -422,6 +428,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               {items.length ? (
                 <>
                   {index === 4 && map && <StudyGuide {series} />}
+                  {index === 4 && publicNotes.length > 0 && localMap && (
+                    <p><a href={url(localMap.slug)}>查看完整本地笔记 →</a></p>
+                  )}
                   <div class="filters flex" id="library">
                     {filters.map(([label, values]) => (
                       <label>
